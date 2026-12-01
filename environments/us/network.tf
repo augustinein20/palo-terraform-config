@@ -73,6 +73,7 @@ resource "panos_virtual_router_static_route_ipv4" "default_route" {
   name           = "default-route-0.0.0.0-0"
   virtual_router = panos_virtual_router.vr_01.name
   destination    = "0.0.0.0/0"
+  interface      = var.interfaces["eth1_1"].gui_interface
 
   nexthop = {
     ip_address = var.fw_gateway
