@@ -14,6 +14,7 @@ pipeline {
         TF_IN_AUTOMATION = 'true'
         TF_INPUT         = 'false'
         TF_CLI_ARGS      = '-no-color'
+        US_FW_HOST       = '192.168.1.15'
     }
 
     stages {
@@ -35,7 +36,17 @@ pipeline {
         stage('Terraform Plan (US)') {
             steps {
                 dir('environments/us') {
-                    sh 'terraform plan -var-file="terraform.tfvars" -out=us.tfplan'
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: 'panos-us-creds',
+                            usernameVariable: 'PANOS_USERNAME',
+                            passwordVariable: 'PANOS_PASSWORD'
+                        )
+                    ]) {
+                        withEnv(["PANOS_HOSTNAME=${env.US_FW_HOST}"]) {
+                            sh 'terraform plan -var-file="terraform.tfvars" -out=us.tfplan'
+                        }
+                    }
                 }
             }
         }
@@ -43,7 +54,17 @@ pipeline {
         stage('Terraform Apply & Commit (US)') {
             steps {
                 dir('environments/us') {
-                    sh 'terraform apply -auto-approve us.tfplan'
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: 'panos-us-creds',
+                            usernameVariable: 'PANOS_USERNAME',
+                            passwordVariable: 'PANOS_PASSWORD'
+                        )
+                    ]) {
+                        withEnv(["PANOS_HOSTNAME=${env.US_FW_HOST}"]) {
+                            sh 'terraform apply -auto-approve us.tfplan'
+                        }
+                    }
                 }
             }
         }

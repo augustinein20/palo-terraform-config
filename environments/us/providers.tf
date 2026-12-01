@@ -10,9 +10,8 @@ terraform {
 }
 
 provider "panos" {
-  # Credentials and hostname are supplied via environment variables in Jenkins:
-  # PANOS_HOSTNAME, PANOS_USERNAME, PANOS_PASSWORD
-  protocol              = "https"
-  port                  = 443
+  hostname                = var.fw_ip_address
+  protocol                = "https"
+  port                    = 443
   skip_verify_certificate = true
 }
