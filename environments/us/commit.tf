@@ -19,7 +19,7 @@ resource "terraform_data" "panos_commit_now" {
 
   depends_on = [
     panos_zone.zones,
-    panos_ethernet_interface.l3,
+    terraform_data.ethernet_interfaces,
     panos_virtual_router.vr_01,
     panos_virtual_router_static_route_ipv4.default_route
   ]
