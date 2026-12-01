@@ -6,14 +6,14 @@ resource "terraform_data" "panos_commit_now" {
   provisioner "local-exec" {
     command = <<-EOT
       set -e
-      API_KEY=$(curl -sk "https://${PANOS_HOSTNAME}/api/?type=keygen&user=${PANOS_USERNAME}&password=${PANOS_PASSWORD}" | sed -n 's:.*<key>\(.*\)</key>.*:\1:p')
-      test -n "$API_KEY"
-      RESPONSE=$(curl -sk -G "https://${PANOS_HOSTNAME}/api/" \
+      API_KEY=$(curl -sk "https://$${PANOS_HOSTNAME}/api/?type=keygen&user=$${PANOS_USERNAME}&password=$${PANOS_PASSWORD}" | sed -n 's:.*<key>\(.*\)</key>.*:\1:p')
+      test -n "$${API_KEY}"
+      RESPONSE=$(curl -sk -G "https://$${PANOS_HOSTNAME}/api/" \
         --data-urlencode "type=commit" \
         --data-urlencode "cmd=<commit></commit>" \
-        --data-urlencode "key=${API_KEY}")
-      echo "$RESPONSE"
-      echo "$RESPONSE" | grep -q 'status="success"'
+        --data-urlencode "key=$${API_KEY}")
+      echo "$${RESPONSE}"
+      echo "$${RESPONSE}" | grep -q 'status="success"'
     EOT
   }
 
